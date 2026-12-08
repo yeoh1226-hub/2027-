@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 두뇌기반 학습코칭단 신청</title>
+<style>
+:root{
+  --brand:#1f5fbf;--brand-d:#174a96;--brand-l:#e8f0fc;
+  --bg:#f4f6f9;--card:#fff;--line:#dde2ea;--input:#c9d0db;
+  --text:#1d2433;--sub:#5b6577;--err:#d33a2c;--ok:#1d8a4e;
+  --warn-bg:#fff6dc;--warn:#7a5600;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;font-size:16px;line-height:1.55;word-break:keep-all}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+/* 헤더 */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top-in{max-width:640px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:700;font-size:16px;line-height:1.3}
+.brand small{display:block;font-weight:500;color:var(--sub);font-size:12px}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--brand);font-size:14px;text-align:right;line-height:1.35}
+.linkbtn b{display:block}
+.linkbtn span{color:var(--sub);font-size:12px}
+
+main{max-width:640px;margin:0 auto;padding:20px 16px 96px}
+h1{font-size:24px;margin:6px 0 8px;letter-spacing:-.02em;line-height:1.35}
+.lead{color:var(--sub);margin:0 0 12px;font-size:15px}
+.deadline{display:inline-block;background:var(--brand-l);color:var(--brand-d);font-weight:600;padding:6px 12px;border-radius:999px;font-size:14px}
+
+.notice{border-radius:10px;padding:12px 14px;margin:12px 0 0;font-size:14px;display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.notice.proto{background:var(--warn-bg);color:var(--warn)}
+.notice.info{background:#eef3fb;color:#2a3f63}
+.notice .mini{flex:none;border:1px solid currentColor;background:#fff;color:inherit;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:600}
+
+/* 카드(섹션) */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 18px 22px;margin:16px 0}
+.card h2{font-size:18px;margin:0;padding-bottom:10px;border-bottom:2px solid var(--text);display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.card h2 .act{font-size:13px;font-weight:500;color:var(--sub);background:none;border:0;padding:0}
+.card .desc{font-size:14px;color:var(--sub);margin:10px 0 0}
+
+.field{margin-top:18px}
+.lb{display:block;font-weight:600;margin-bottom:6px;font-size:15px}
+.req{color:var(--err);margin-left:2px}
+.hint{font-weight:400;color:var(--sub);font-size:13px;margin-left:4px}
+input[type=text],input[type=tel],input[type=email]{width:100%;height:48px;border:1px solid var(--input);border-radius:10px;padding:0 14px;font-size:16px;background:#fff;color:var(--text);-webkit-appearance:none;appearance:none}
+input[readonly]{background:#f7f8fa}
+input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,95,191,.15)}
+.invalid input[type=text],.invalid input[type=tel],.invalid input[type=email]{border-color:var(--err)}
+.err{display:none;color:var(--err);font-size:13px;margin-top:6px}
+.invalid>.err{display:block}
+
+.seg{display:flex;gap:8px}
+.seg label{flex:1;height:48px;border:1px solid var(--input);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:500;user-select:none;background:#fff}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){border-color:var(--brand);background:var(--brand-l);color:var(--brand-d);font-weight:700}
+.seg label:has(input:focus-visible){box-shadow:0 0 0 3px rgba(31,95,191,.25)}
+.invalid .seg label{border-color:var(--err)}
+
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0}
+.btn2{flex:none;height:48px;padding:0 16px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:10px;font-weight:600;font-size:15px}
+.mt8{margin-top:8px}
+
+/* 근무희망 지역 */
+.regions{display:grid;gap:8px;margin-top:14px}
+.card h3.sub{font-size:16px;margin:20px 0 0;padding-left:8px;border-left:3px solid var(--brand)}
+.card h3.sub span{font-weight:500;font-size:13px;color:var(--sub)}
+.region{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border:1px solid var(--input);border-radius:12px;cursor:pointer;user-select:none;background:#fff;transition:background .12s,border-color .12s}
+.region input{position:absolute;opacity:0;pointer-events:none}
+.region .no{flex:none;width:28px;height:28px;border-radius:50%;background:#eef1f5;color:var(--sub);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.region .nm{flex:1;font-weight:600;font-size:16px}
+.region .ck{flex:none;width:24px;height:24px;border:2px solid var(--input);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700}
+.region:has(input:checked){border-color:var(--brand);background:var(--brand-l)}
+.region:has(input:checked) .no{background:var(--brand);color:#fff}
+.region:has(input:checked) .ck{background:var(--brand);border-color:var(--brand)}
+.region:has(input:checked) .ck::after{content:"✓"}
+.region:has(input:focus-visible){box-shadow:0 0 0 3px rgba(31,95,191,.25)}
+.picked{font-size:14px;color:var(--brand-d);margin-top:10px;font-weight:600}
+.invalid .region{border-color:#e9a59f}
+
+/* 첨부 */
+.drop{margin-top:14px;border:2px dashed var(--input);border-radius:12px;padding:22px 14px;text-align:center;color:var(--sub);font-size:14px;background:#fafbfc;transition:background .12s,border-color .12s}
+.drop.over{border-color:var(--brand);background:var(--brand-l)}
+.drop .btns{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.drop .btns button{height:44px;padding:0 16px;border-radius:10px;font-weight:600;font-size:15px;border:1px solid var(--brand)}
+.drop .pick{background:var(--brand);color:#fff}
+.drop .cam{background:#fff;color:var(--brand)}
+.invalid .drop{border-color:var(--err)}
+.files{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.files li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
+.files .fn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .fs{flex:none;color:var(--sub);font-size:13px}
+.files .rm{flex:none;border:0;background:#eef1f5;width:28px;height:28px;border-radius:50%;color:var(--sub);font-size:16px;line-height:1}
+
+.submit{width:100%;height:56px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-size:17px;font-weight:700;margin-top:8px}
+.submit:active{background:var(--brand-d)}
+.submit.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.formerr{color:var(--err);font-size:14px;text-align:center;margin-top:10px}
+
+/* 상태 화면 */
+.state{text-align:center;padding:36px 18px}
+.state .big{font-size:22px;font-weight:700;margin:6px 0 8px}
+.state .icon{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700}
+.state .icon.ok{background:#e3f4ea;color:var(--ok)}
+.state .icon.no{background:#f1f2f5;color:var(--sub)}
+.state p{color:var(--sub);margin:6px 0}
+.bar{height:10px;background:#e7ebf1;border-radius:999px;overflow:hidden;margin:18px 0 8px}
+.bar>i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.summary{text-align:left;background:#f7f8fa;border-radius:10px;padding:12px 14px;margin:16px 0 0;font-size:14px}
+.summary div{display:flex;gap:10px;padding:3px 0}
+.summary dt{flex:none;width:76px;color:var(--sub)}
+.summary dd{margin:0;flex:1}
+.result{margin-top:16px;padding:14px;border-radius:10px;font-size:15px;text-align:left}
+.result.ok{background:#e3f4ea;color:#13562f}
+.result.no{background:#f9e7e5;color:#8a2219}
+
+/* 주소 검색 모달 */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(15,22,35,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;height:min(86vh,620px);border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:16px}}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.sheet header button{border:0;background:none;font-size:26px;line-height:1;color:var(--sub);padding:0 4px}
+.sheet .body{flex:1;position:relative}
+.sheet .msg{padding:24px 16px;color:var(--sub);font-size:14px;text-align:center}
+
+.privacy{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+.privacy th,.privacy td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.privacy th{width:104px;background:#f7f8fa;font-weight:600;color:var(--sub)}
+.doclist{margin:10px 0 0;padding:10px 14px 10px 30px;background:#f7f8fa;border-radius:10px;font-size:14px;line-height:1.7}
+.doclist span{color:var(--sub);font-size:13px}
+.foot{font-size:12px;color:#8a93a3;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span id="orgName"></span><small>학습코칭단 신청</small></div>
+    <button type="button" class="linkbtn" id="toCheck"><span>이미 신청하셨나요?</span><b>접수 확인 ›</b></button>
+  </div>
+</header>
+
+<main>
+  <!-- ========== 신청서 입력 화면 ========== -->
+  <section id="viewForm">
+    <h1 id="pageTitle"></h1>
+    <p class="lead">아래 내용을 작성한 뒤 신청서를 제출해 주세요. 별표(<span class="req">*</span>) 항목은 반드시 입력해야 합니다.</p>
+    <span class="deadline" id="deadlineText"></span>
+
+    <div class="notice proto" id="protoNotice" hidden>시제품 모드입니다. 제출해도 실제로 저장되지 않습니다.</div>
+    <div class="notice info" id="kakaoNotice" hidden>
+      <span>카카오톡 안에서 열려 있습니다. 파일 첨부가 잘 안 되면 다른 브라우저로 열어 주세요.</span>
+      <button type="button" class="mini" id="openExternal">다른 브라우저로 열기</button>
+    </div>
+    <div class="notice info" id="draftNotice" hidden>
+      <span>이전에 입력하던 내용을 불러왔습니다. 첨부파일은 다시 선택해 주세요.</span>
+      <button type="button" class="mini" id="resetDraft">새로 작성</button>
+    </div>
+
+    <form id="form" novalidate autocomplete="on">
+      <!-- 1. 기본정보 -->
+      <div class="card">
+        <h2>1. 기본정보</h2>
+
+        <div class="field" data-f="name">
+          <label class="lb" for="name">성명<span class="req">*</span></label>
+          <input type="text" id="name" name="name" autocomplete="name" maxlength="30">
+          <div class="err">성명을 입력해 주세요.</div>
+        </div>
+
+        <div class="field" data-f="gender">
+          <span class="lb">성별<span class="req">*</span></span>
+          <div class="seg" role="radiogroup" aria-label="성별">
+            <label><input type="radio" name="gender" value="남"><span>남</span></label>
+            <label><input type="radio" name="gender" value="여"><span>여</span></label>
+          </div>
+          <div class="err">성별을 선택해 주세요.</div>
+        </div>
+
+        <div class="field" data-f="birth">
+          <label class="lb" for="birth">생년월일<span class="req">*</span><span class="hint">8자리 (예: 19750312)</span></label>
+          <input type="tel" id="birth" name="birth" inputmode="numeric" maxlength="8" placeholder="YYYYMMDD" autocomplete="bday">
+          <div class="err">생년월일 8자리를 정확히 입력해 주세요.</div>
+        </div>
+
+        <div class="field" data-f="phone">
+          <label class="lb" for="phone">휴대전화<span class="req">*</span><span class="hint">합격 통지에 사용됩니다</span></label>
+          <input type="tel" id="phone" name="phone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel">
+          <div class="err">휴대전화 번호를 정확히 입력해 주세요.</div>
+        </div>
+
+        <div class="field" data-f="email">
+          <label class="lb" for="email">이메일<span class="req">*</span></label>
+          <input type="email" id="email" name="email" placeholder="example@domain.com" autocomplete="email">
+          <div class="err">이메일 주소를 정확히 입력해 주세요.</div>
+        </div>
+
+        <div class="field" data-f="address">
+          <label class="lb" for="address">주소<span class="req">*</span></label>
+          <div class="row">
+            <input type="text" id="address" name="address" readonly placeholder="주소 검색을 눌러 주세요">
+            <button type="button" class="btn2" id="addrBtn">주소 검색</button>
+          </div>
+          <input type="text" id="addressDetail" name="addressDetail" class="mt8" placeholder="상세주소 (동·호수 등)" autocomplete="address-line2">
+          <input type="hidden" id="zipcode" name="zipcode">
+          <div class="err">주소를 입력해 주세요.</div>
+        </div>
+      </div>
+
+      <!-- 2. 근무희망 지역 -->
+      <div class="card">
+        <h2>2. 근무희망 지역 <button type="button" class="act" id="clearRegions">다시 선택</button></h2>
+        <h3 class="sub">가. 시내 지역 <span>(여러 곳 선택 가능)</span></h3>
+        <p class="desc">근무를 희망하는 지역을 모두 선택해 주세요.</p>
+        <div class="field" data-f="regions" style="margin-top:0">
+          <div class="regions" id="regionList"></div>
+          <div class="picked" id="pickedText" hidden></div>
+          <div class="err">시내 지역을 1곳 이상 선택하거나, 아래 달성군과 군위군 근무 가능에 '예'를 선택해 주세요.</div>
+        </div>
+
+        <h3 class="sub">나. 달성군·군위군 근무 가능 여부</h3>
+        <p class="desc">※ 달성·군위 지역 활동이 가능한 분을 우선 선발합니다.<br>※ 달성·군위 지역 학교는 원거리 수당이 지급됩니다(별도 규정).</p>
+        <div class="field" data-f="remote">
+          <span class="lb">달성군과 군위군 지역 근무가 가능하십니까?<span class="req">*</span></span>
+          <div class="seg" role="radiogroup" aria-label="달성군과 군위군 근무 가능 여부">
+            <label><input type="radio" name="remote" value="Y"><span>예</span></label>
+            <label><input type="radio" name="remote" value="N"><span>아니오</span></label>
+          </div>
+          <div class="err">달성군과 군위군 근무 가능 여부를 선택해 주세요.</div>
+        </div>
+      </div>
+
+      <!-- 3. 신청서류 첨부 -->
+      <div class="card">
+        <h2>3. 신청서류 첨부</h2>
+        <p class="desc">아래 서류 일체를 <b>PDF 파일 1개로 스캔</b>하여 첨부해 주세요. (서류 작성 기준일: 2026. 12. 10.)</p>
+        <ul class="doclist">
+          <li>응시원서 1부</li>
+          <li>학사·석사·박사 학력 증명서(졸업·수료) 각 1부 <span>(해당자)</span></li>
+          <li>경력사항 관련 증명서 각 1부 <span>(해당자)</span></li>
+          <li>교육(학습) 및 상담 관련 자격증 사본 각 1부 <span>(해당자)</span></li>
+          <li>자기소개서 1부</li>
+          <li>개인정보 수집·이용 동의서 1부</li>
+          <li>채용서류 반환 청구서 <span>(요청하는 경우에 한함)</span></li>
+        </ul>
+        <div class="field" data-f="files" style="margin-top:0">
+          <div class="drop" id="drop">
+            <div>PDF 파일 1개를 여기로 끌어다 놓거나 아래 버튼을 눌러 주세요.</div>
+            <div class="btns">
+              <button type="button" class="pick" id="pickBtn">PDF 파일 선택</button>
+            </div>
+          </div>
+          <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
+          <ul class="files" id="fileList"></ul>
+          <div class="err" id="fileErr">신청서류(PDF 파일)를 첨부해 주세요.</div>
+        </div>
+      </div>
+
+      <!-- 4. 개인정보 수집·이용 동의 -->
+      <div class="card">
+        <h2>4. 개인정보 수집·이용 동의</h2>
+        <table class="privacy">
+          <tr><th>수집·이용 목적</th><td>학습코칭단 선발 심사, 합격 통지 및 활동 운영</td></tr>
+          <tr><th>수집 항목</th><td>성명, 성별, 생년월일, 휴대전화, 이메일, 주소, 제출 서류에 적힌 정보</td></tr>
+          <tr><th>보유·이용 기간</th><td><b>2027학년도 학습코칭단 활동 종료 시까지</b><br>(기간이 지나면 지체 없이 파기)</td></tr>
+        </table>
+        <p class="desc">위 개인정보 수집·이용에 동의하지 않을 권리가 있습니다. 다만 동의하지 않으면 신청할 수 없습니다.</p>
+        <div class="field" data-f="consent">
+          <span class="lb">위 내용에 동의하십니까?<span class="req">*</span></span>
+          <div class="seg" role="radiogroup" aria-label="개인정보 수집·이용 동의">
+            <label><input type="radio" name="consent" value="Y"><span>동의합니다</span></label>
+            <label><input type="radio" name="consent" value="N"><span>동의하지 않습니다</span></label>
+          </div>
+          <div class="err">개인정보 수집·이용에 동의해야 신청할 수 있습니다.</div>
+        </div>
+      </div>
+
+      <button type="submit" class="submit">신청서 제출</button>
+      <div class="formerr" id="formErr" hidden>입력하지 않은 항목이 있습니다. 빨간색으로 표시된 곳을 확인해 주세요.</div>
+    </form>
+  </section>
+
+  <!-- ========== 제출 중 ========== -->
+  <section id="viewProgress" hidden>
+    <div class="card state">
+      <div class="big" id="progText">제출 중입니다… 0%</div>
+      <div class="bar"><i id="progBar"></i></div>
+      <p>창을 닫거나 새로고침하지 마세요.</p>
+      <div id="progFail" hidden>
+        <p class="result no" id="progFailMsg">전송이 중단되었습니다. 네트워크 상태를 확인한 뒤 이어서 올려 주세요.</p>
+        <button type="button" class="submit" id="resumeBtn">이어서 올리기</button>
+        <button type="button" class="submit ghost" id="backToFormBtn">입력 화면으로 돌아가기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 제출 완료 ========== -->
+  <section id="viewDone" hidden>
+    <div class="card state">
+      <div class="icon ok">✓</div>
+      <div class="big">신청이 접수되었습니다</div>
+      <p>마감 전까지는 <b>다시 제출</b>로 내용을 수정할 수 있습니다.<br>다시 제출하면 마지막에 제출한 신청서로 대체됩니다.</p>
+      <dl class="summary" id="doneSummary"></dl>
+      <button type="button" class="submit ghost" id="resubmitBtn" style="margin-top:18px">다시 제출</button>
+    </div>
+  </section>
+
+  <!-- ========== 신청 기간 전 ========== -->
+  <section id="viewBefore" hidden>
+    <div class="card state">
+      <div class="icon no">!</div>
+      <div class="big">아직 신청 기간이 아닙니다</div>
+      <p>신청 기간: <span class="periodText"></span></p>
+    </div>
+  </section>
+
+  <!-- ========== 마감 ========== -->
+  <section id="viewClosed" hidden>
+    <div class="card state">
+      <div class="icon no">!</div>
+      <div class="big">신청 접수가 마감되었습니다</div>
+      <p>신청 기간: <span class="periodText"></span></p>
+    </div>
+  </section>
+
+  <!-- ========== 접수 확인 ========== -->
+  <section id="viewCheck" hidden>
+    <h1>접수 확인</h1>
+    <p class="lead">신청할 때 입력한 정보로 접수 여부를 확인할 수 있습니다.</p>
+    <form id="checkForm" class="card" novalidate>
+      <div class="field" data-f="cName" style="margin-top:0">
+        <label class="lb" for="cName">성명</label>
+        <input type="text" id="cName" autocomplete="name">
+        <div class="err">성명을 입력해 주세요.</div>
+      </div>
+      <div class="field" data-f="cBirth">
+        <label class="lb" for="cBirth">생년월일<span class="hint">8자리</span></label>
+        <input type="tel" id="cBirth" inputmode="numeric" maxlength="8" placeholder="YYYYMMDD">
+        <div class="err">생년월일 8자리를 정확히 입력해 주세요.</div>
+      </div>
+      <div class="field" data-f="cPhone">
+        <label class="lb" for="cPhone">휴대전화</label>
+        <input type="tel" id="cPhone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000">
+        <div class="err">휴대전화 번호를 정확히 입력해 주세요.</div>
+      </div>
+      <button type="submit" class="submit" style="margin-top:20px">확인하기</button>
+      <div id="checkResult"></div>
+    </form>
+    <button type="button" class="submit ghost" id="toForm">신청 화면으로</button>
+  </section>
+
+  <p class="foot" id="footOrg"></p>
+</main>
+
+<!-- 주소 검색 모달 -->
+<div class="modal" id="addrModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="주소 검색">
+    <header><span>주소 검색</span><button type="button" id="addrClose" aria-label="닫기">×</button></header>
+    <div class="body" id="addrBody"></div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================
+   설정: 이 부분만 바꾸면 제목·기간·지역을 바꿀 수 있습니다.
+   ========================================================== */
+const CONFIG = {
+  org: '대구광역시교육청',
+  title: '2027 고등학교 두뇌기반 학습코칭단 신청',
+  contact: '대구광역시교육청 중등교육과 (☎ 053-231-0388)',
+  openAt:  '2026-12-10T09:00:00+09:00',   // 신청 시작 (이전에는 '신청 기간 전' 화면. 주소 끝에 #test 를 붙이면 미리 시험 가능)
+  closeAt: '2026-12-16T17:00:00+09:00',   // 신청 마감 (계획서: 12. 16.(수) 17:00까지) — Code.gs 의 closeAt 과 같게
+  regions: ['동구, 중구', '북구, 서구', '수성구, 남구', '달서구'],   // 시내 묶음 — Code.gs 와 같게 (달성군과 군위군은 예/아니오 질문 하나)
+  maxFileMB: 20,          // 파일 1개당 최대 용량
+  // 구글 Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec)를 넣으세요.
+  // 비워 두면 시제품 모드: 실제로 저장하지 않고 이 브라우저에만 기록합니다.
+  endpoint: 'https://script.google.com/macros/s/AKfycbwjw-0p01ZTwah-iEqvl3bwVTJMbBLtQcU9E8h3CGpgyxZy8gObcQX6zLQexlsDnYIX0g/exec'
+};
+const PROTOTYPE = !CONFIG.endpoint;
+
+/* ---------- 서버(구글 Apps Script) 통신 ---------- */
+async function callApi(payload) {
+  let res;
+  try {
+    // Content-Type 을 지정하지 않아야(text/plain) Apps Script 로 바로 보낼 수 있습니다.
+    res = await fetch(CONFIG.endpoint, { method: 'POST', body: JSON.stringify(payload) });
+  } catch (e) {
+    throw Object.assign(new Error('네트워크 연결이 끊겼습니다. 연결 상태를 확인해 주세요.'), { code: 'network' });
+  }
+  let j = null;
+  try { j = await res.json(); } catch (e) { /* 아래에서 처리 */ }
+  if (!res.ok || !j) throw Object.assign(new Error('서버에서 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.'), { code: 'server' });
+  if (!j.ok) throw Object.assign(new Error(j.error || '처리하지 못했습니다.'), { code: j.code || 'error' });
+  return j;
+}
+function readBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1] || '');
+    r.onerror = () => rej(Object.assign(new Error(`'${file.name}' 파일을 읽지 못했습니다. 파일을 다시 선택해 주세요.`), { code: 'read' }));
+    r.readAsDataURL(file);
+  });
+}
+const makeToken = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+
+/* 파일을 1개씩 올린 뒤 신청 내용을 보냅니다. state 에 진행 상황을 남겨 두어
+   중간에 끊기면 '이어서 올리기'로 올라간 파일은 건너뜁니다. */
+async function sendToServer(data, files, onProgress, state) {
+  if (PROTOTYPE) {
+    for (let i = 1; i <= 20; i++) { await new Promise(r => setTimeout(r, 90)); onProgress(i * 5); }
+    const all = JSON.parse(store.getItem(SUB_KEY) || '{}');
+    const result = { receiptNo: '시제품', submittedAt: new Date().toISOString() };
+    all[keyOf(data.name, data.birth, data.phone)] = { regions: wishList(data), fileCount: files.length, ...result };
+    store.setItem(SUB_KEY, JSON.stringify(all));
+    return result;
+  }
+  state.token = state.token || makeToken();
+  state.uploaded = state.uploaded || [];
+  const total = files.reduce((s, f) => s + f.size, 0) || 1;
+  let sent = files.reduce((s, f, i) => s + (state.uploaded[i] ? f.size : 0), 0);
+  const report = () => onProgress(Math.min(95, Math.round(sent / total * 95)));
+  report();
+  for (let i = 0; i < files.length; i++) {
+    if (state.uploaded[i]) continue;
+    const f = files[i];
+    await callApi({ action: 'upload', token: state.token, name: `${i + 1}_${f.name}`, mime: f.type, data: await readBase64(f) });
+    state.uploaded[i] = true; sent += f.size; report();
+  }
+  const r = await callApi({ action: 'submit', token: state.token, data, fileCount: files.length });
+  onProgress(100);
+  return r;
+}
+
+/* 접수 기록이 있으면 { receiptNo, submittedAt, regions, fileCount }, 없으면 null */
+async function lookupOnServer(name, birth, phone) {
+  if (PROTOTYPE) {
+    const all = JSON.parse(store.getItem(SUB_KEY) || '{}');
+    return all[keyOf(name, birth, phone)] || null;
+  }
+  const r = await callApi({ action: 'lookup', name, birth, phone });
+  return r.found ? r : null;
+}
+
+/* ========================================================== */
+/* 브라우저 저장소를 쓸 수 없는 환경(일부 인앱·사생활 보호 모드)에서도 멈추지 않도록 메모리로 대체 */
+const store = (() => {
+  try { const t = '__t'; localStorage.setItem(t, t); localStorage.removeItem(t); return localStorage; }
+  catch (e) { const m = {}; return { getItem: k => k in m ? m[k] : null, setItem: (k, v) => m[k] = String(v), removeItem: k => delete m[k] }; }
+})();
+const DRAFT_KEY = 'coach2027-draft';
+const SUB_KEY = 'coach2027-submissions';
+const LAST_KEY = 'coach2027-last';
+const $ = id => document.getElementById(id);
+const form = $('form');
+let files = [];
+let lastData = null;
+
+const keyOf = (n, b, p) => [n.trim(), b, p.replace(/\D/g, '')].join('|');
+const WD = ['일','월','화','수','목','금','토'];
+function fmtDate(d) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.(${WD[d.getDay()]}) ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function fmtSize(b) { return b < 1024*1024 ? Math.max(1, Math.round(b/1024)) + 'KB' : (b/1024/1024).toFixed(1) + 'MB'; }
+function fmtPhone(v) {
+  const d = v.replace(/\D/g, '').slice(0, 11);
+  if (d.length < 4) return d;
+  if (d.length < 8) return d.slice(0,3) + '-' + d.slice(3);
+  if (d.length === 10) return d.slice(0,3) + '-' + d.slice(3,6) + '-' + d.slice(6);
+  return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
+}
+function validBirth(v) {
+  if (!/^\d{8}$/.test(v)) return false;
+  const y = +v.slice(0,4), m = +v.slice(4,6), d = +v.slice(6,8);
+  const dt = new Date(y, m-1, d);
+  return y >= 1920 && dt <= new Date() && dt.getFullYear() === y && dt.getMonth() === m-1 && dt.getDate() === d;
+}
+const validPhone = v => /^01[016789]\d{7,8}$/.test(v.replace(/\D/g, ''));
+const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+
+/* ---------- 화면 전환 ---------- */
+const VIEWS = ['viewForm','viewProgress','viewDone','viewBefore','viewClosed','viewCheck'];
+function show(id) {
+  VIEWS.forEach(v => $(v).hidden = v !== id);
+  $('toCheck').hidden = id === 'viewCheck' || id === 'viewProgress';
+  window.scrollTo(0, 0);
+}
+const isClosed = () => Date.now() > new Date(CONFIG.closeAt).getTime();
+const isBefore = () => Date.now() < new Date(CONFIG.openAt).getTime() && location.hash !== '#test';
+const homeView = () => isClosed() ? 'viewClosed' : isBefore() ? 'viewBefore' : 'viewForm';
+
+/* ---------- 초기 화면 ---------- */
+document.title = CONFIG.title;
+$('orgName').textContent = CONFIG.org;
+$('pageTitle').textContent = CONFIG.title;
+$('footOrg').textContent = '문의: ' + CONFIG.contact;
+$('deadlineText').textContent = '신청 마감: ' + fmtDate(new Date(CONFIG.closeAt));
+document.querySelectorAll('.periodText').forEach(el => el.textContent = fmtDate(new Date(CONFIG.openAt)) + ' ~ ' + fmtDate(new Date(CONFIG.closeAt)));
+$('protoNotice').hidden = !PROTOTYPE;
+
+$('regionList').innerHTML = CONFIG.regions.map((r, i) =>
+  `<label class="region"><input type="checkbox" name="regions" value="${r}"><span class="no">${i+1}</span><span class="nm">${r}</span><span class="ck"></span></label>`
+).join('');
+
+if (/KAKAOTALK/i.test(navigator.userAgent)) $('kakaoNotice').hidden = false;
+$('openExternal').onclick = () => {
+  location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+};
+
+/* ---------- 입력 보조 ---------- */
+['phone','cPhone'].forEach(id => $(id).addEventListener('input', e => e.target.value = fmtPhone(e.target.value)));
+['birth','cBirth'].forEach(id => $(id).addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8)));
+
+function updatePicked() {
+  const sel = getRegions();
+  $('pickedText').hidden = !sel.length;
+  $('pickedText').textContent = '선택한 지역: ' + sel.join(' / ');
+}
+/* 시내 묶음 + (근무 가능하다고 답했으면) 달성군·군위군 */
+const wishList = d => d.regions.concat(d.remote === 'Y' ? ['달성군·군위군'] : []);
+const getRegions = () => [...form.querySelectorAll('input[name=regions]:checked')].map(x => x.value);
+$('clearRegions').onclick = () => {
+  form.querySelectorAll('input[name=regions]').forEach(x => x.checked = false);
+  updatePicked(); saveDraft();
+};
+
+/* 입력하면 해당 항목 오류 표시 해제 */
+form.addEventListener('input', e => {
+  const f = e.target.closest('.field');
+  if (f) f.classList.remove('invalid');
+  $('formErr').hidden = true;
+  if (e.target.name === 'regions') updatePicked();
+  if (e.target.value === 'Y' && e.target.name === 'remote') form.querySelector('[data-f=regions]').classList.remove('invalid');
+  saveDraft();
+});
+form.addEventListener('change', e => {
+  const f = e.target.closest('.field');
+  if (f) f.classList.remove('invalid');
+});
+
+/* ---------- 임시 저장/복원 ---------- */
+function collect() {
+  return {
+    name: $('name').value.trim(),
+    gender: (form.querySelector('input[name=gender]:checked') || {}).value || '',
+    birth: $('birth').value,
+    phone: $('phone').value,
+    email: $('email').value.trim(),
+    zipcode: $('zipcode').value,
+    address: $('address').value,
+    addressDetail: $('addressDetail').value.trim(),
+    regions: getRegions(),
+    remote: (form.querySelector('input[name=remote]:checked') || {}).value || '',
+    consent: (form.querySelector('input[name=consent]:checked') || {}).value || ''
+  };
+}
+function fill(d) {
+  ['name','birth','phone','email','zipcode','address','addressDetail'].forEach(k => $(k).value = d[k] || '');
+  form.querySelectorAll('input[name=gender]').forEach(x => x.checked = x.value === d.gender);
+  form.querySelectorAll('input[name=consent]').forEach(x => x.checked = x.value === d.consent);
+  form.querySelectorAll('input[name=remote]').forEach(x => x.checked = x.value === d.remote);
+  form.querySelectorAll('input[name=regions]').forEach(x => x.checked = (d.regions || []).includes(x.value));
+  updatePicked();
+}
+function saveDraft() { store.setItem(DRAFT_KEY, JSON.stringify(collect())); }
+function clearForm() {
+  form.reset(); $('zipcode').value = ''; files = []; renderFiles();
+  form.querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
+  $('formErr').hidden = true; updatePicked();
+}
+$('resetDraft').onclick = () => {
+  store.removeItem(DRAFT_KEY); clearForm(); $('draftNotice').hidden = true;
+};
+(function restore() {
+  try {
+    const d = JSON.parse(store.getItem(DRAFT_KEY) || 'null');
+    if (d && Object.entries(d).some(([k, v]) => Array.isArray(v) ? v.length : v)) {
+      fill(d); $('draftNotice').hidden = false;
+    }
+  } catch (e) { store.removeItem(DRAFT_KEY); }
+})();
+
+/* ---------- 주소 검색 (다음 우편번호 서비스) ---------- */
+let postcodeLoading = null;
+function loadPostcode() {
+  if (window.daum && daum.Postcode) return Promise.resolve();
+  if (postcodeLoading) return postcodeLoading;
+  postcodeLoading = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+    s.onload = res; s.onerror = () => { postcodeLoading = null; rej(); };
+    document.head.appendChild(s);
+  });
+  return postcodeLoading;
+}
+function closeAddr() { $('addrModal').hidden = true; $('addrBody').innerHTML = ''; }
+$('addrClose').onclick = closeAddr;
+$('addrModal').addEventListener('click', e => { if (e.target === $('addrModal')) closeAddr(); });
+$('address').addEventListener('click', () => { if ($('address').readOnly) $('addrBtn').click(); });
+$('addrBtn').onclick = async () => {
+  $('addrModal').hidden = false;
+  $('addrBody').innerHTML = '<div class="msg">주소 검색을 불러오는 중입니다…</div>';
+  try {
+    await loadPostcode();
+    $('addrBody').innerHTML = '';
+    new daum.Postcode({
+      width: '100%', height: '100%',
+      oncomplete(d) {
+        let addr = d.roadAddress || d.jibunAddress;
+        const extra = [d.bname && /[동로가]$/.test(d.bname) ? d.bname : '', d.buildingName && d.apartment === 'Y' ? d.buildingName : ''].filter(Boolean).join(', ');
+        if (d.roadAddress && extra) addr += ` (${extra})`;
+        $('address').value = addr; $('zipcode').value = d.zonecode;
+        $('address').closest('.field').classList.remove('invalid');
+        closeAddr(); saveDraft(); $('addressDetail').focus();
+      }
+    }).embed($('addrBody'));
+  } catch (e) {
+    $('addrBody').innerHTML = '<div class="msg">주소 검색을 불러오지 못했습니다.<br>창을 닫고 주소를 직접 입력해 주세요.</div>';
+    $('address').readOnly = false;
+    $('address').placeholder = '주소를 직접 입력해 주세요';
+  }
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('addrModal').hidden) closeAddr(); });
+
+/* ---------- 파일 첨부 ---------- */
+/* 계획서: 서류 일체를 PDF 1개 파일로 제출. 새로 고르면 기존 파일을 바꿉니다. */
+function addFiles(list) {
+  list = [...list];
+  if (!list.length) return;
+  const f = list[0], fld = $('fileList').closest('.field');
+  let msg = '';
+  if (list.length > 1) msg = 'PDF 파일 1개만 첨부할 수 있습니다. 서류 일체를 하나의 PDF 파일로 만들어 주세요.';
+  else if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') msg = 'PDF 파일만 첨부할 수 있습니다.';
+  else if (f.size > CONFIG.maxFileMB * 1024 * 1024) msg = `파일은 ${CONFIG.maxFileMB}MB까지 첨부할 수 있습니다.`;
+  if (msg) { $('fileErr').textContent = msg; fld.classList.add('invalid'); return; }
+  files = [f]; renderFiles(); fld.classList.remove('invalid');
+}
+function renderFiles() {
+  $('fileList').innerHTML = files.map((f, i) =>
+    `<li><span class="fn"></span><span class="fs">${fmtSize(f.size)}</span><button type="button" class="rm" data-i="${i}" aria-label="삭제">×</button></li>`
+  ).join('');
+  $('fileList').querySelectorAll('.fn').forEach((el, i) => el.textContent = files[i].name);
+}
+$('fileList').addEventListener('click', e => {
+  const b = e.target.closest('.rm'); if (!b) return;
+  files.splice(+b.dataset.i, 1); renderFiles();
+});
+$('pickBtn').onclick = () => $('fileInput').click();
+$('fileInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+const drop = $('drop');
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+
+/* ---------- 검증 & 제출 ---------- */
+function validate(d) {
+  const bad = [];
+  if (!d.name) bad.push('name');
+  if (!d.gender) bad.push('gender');
+  if (!validBirth(d.birth)) bad.push('birth');
+  if (!validPhone(d.phone)) bad.push('phone');
+  if (!validEmail(d.email)) bad.push('email');
+  if (!d.address) bad.push('address');
+  if (!d.remote) bad.push('remote');
+  if (!d.regions.length && d.remote !== 'Y') bad.push('regions');
+  if (d.consent !== 'Y') bad.push('consent');
+  if (!files.length) { bad.push('files'); $('fileErr').textContent = '신청서류(PDF 파일)를 첨부해 주세요.'; }
+  form.querySelectorAll('.field').forEach(f => f.classList.toggle('invalid', bad.includes(f.dataset.f)));
+  return bad;
+}
+
+let pending = null;
+async function runUpload() {
+  $('progFail').hidden = true;
+  const set = p => { $('progText').textContent = `제출 중입니다… ${p}%`; $('progBar').style.width = p + '%'; };
+  set(0);
+  try {
+    const result = await sendToServer(pending.data, pending.files, set, pending);
+    lastData = pending.data;
+    store.setItem(LAST_KEY, JSON.stringify(lastData));
+    store.removeItem(DRAFT_KEY);
+    renderDone(pending.data, pending.files.length, result);
+    pending = null;
+    clearForm(); $('draftNotice').hidden = true;
+    show('viewDone');
+  } catch (e) {
+    if (e.code === 'closed') { pending = null; show('viewClosed'); return; }
+    // 입력값 문제나 파일 문제는 이어서 올려도 소용없으므로 입력 화면으로 돌려보냅니다.
+    const retry = ['network', 'server', 'error', 'no_files'].includes(e.code);
+    if (e.code === 'no_files') pending.token = null, pending.uploaded = null;
+    $('progText').textContent = '제출하지 못했습니다';
+    $('progFailMsg').textContent = e.message || '전송이 중단되었습니다. 네트워크 상태를 확인한 뒤 이어서 올려 주세요.';
+    $('resumeBtn').hidden = !retry;
+    $('progFail').hidden = false;
+  }
+}
+function renderDone(d, fileCount, result) {
+  const rows = [
+    ...(result && result.receiptNo && !PROTOTYPE ? [['접수번호', result.receiptNo]] : []),
+    ['성명', d.name], ['휴대전화', d.phone], ['희망 지역', wishList(d).join(' / ')],
+    ['첨부서류', fileCount + '개'], ['접수 시각', fmtDate(new Date(result && result.submittedAt || Date.now()))]
+  ];
+  $('doneSummary').innerHTML = rows.map(() => '<div><dt></dt><dd></dd></div>').join('');
+  $('doneSummary').querySelectorAll('div').forEach((el, i) => {
+    el.children[0].textContent = rows[i][0]; el.children[1].textContent = rows[i][1];
+  });
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (isClosed()) { show('viewClosed'); return; }
+  const d = collect();
+  const bad = validate(d);
+  if (bad.length) {
+    $('formErr').hidden = false;
+    const first = form.querySelector(`.field[data-f="${bad[0]}"]`);
+    first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const inp = first.querySelector('input:not([type=hidden]):not([readonly])');
+    if (inp && inp.type !== 'radio' && inp.type !== 'checkbox' && inp.type !== 'file') setTimeout(() => inp.focus({ preventScroll: true }), 300);
+    return;
+  }
+  pending = { data: d, files: [...files] };
+  show('viewProgress');
+  runUpload();
+});
+$('resumeBtn').onclick = runUpload;
+$('backToFormBtn').onclick = () => { pending = null; show('viewForm'); };
+window.addEventListener('beforeunload', e => { if (!$('viewProgress').hidden) { e.preventDefault(); e.returnValue = ''; } });
+
+$('resubmitBtn').onclick = () => {
+  const d = lastData || JSON.parse(store.getItem(LAST_KEY) || 'null');
+  if (d) { fill(d); saveDraft(); $('draftNotice').hidden = false; }
+  show(homeView());
+};
+
+/* ---------- 접수 확인 ---------- */
+$('toCheck').onclick = () => { $('checkResult').innerHTML = ''; show('viewCheck'); };
+$('toForm').onclick = () => show(homeView());
+$('checkForm').addEventListener('input', e => { const f = e.target.closest('.field'); if (f) f.classList.remove('invalid'); });
+$('checkForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const n = $('cName').value.trim(), b = $('cBirth').value, p = $('cPhone').value;
+  const bad = { cName: !n, cBirth: !validBirth(b), cPhone: !validPhone(p) };
+  $('checkForm').querySelectorAll('.field').forEach(f => f.classList.toggle('invalid', bad[f.dataset.f]));
+  if (Object.values(bad).some(Boolean)) return;
+  const btn = $('checkForm').querySelector('.submit');
+  const box = document.createElement('div');
+  btn.disabled = true; btn.textContent = '확인 중…';
+  let r;
+  try {
+    r = await lookupOnServer(n, b, p);
+  } catch (err) {
+    box.className = 'result no';
+    box.textContent = err.message;
+    $('checkResult').replaceChildren(box);
+    return;
+  } finally {
+    btn.disabled = false; btn.textContent = '확인하기';
+  }
+  if (r) {
+    box.className = 'result ok';
+    box.innerHTML = '<b>접수되었습니다.</b><br><span></span>';
+    box.querySelector('span').textContent =
+      (r.receiptNo && !PROTOTYPE ? `접수번호: ${r.receiptNo} · ` : '') +
+      `접수 시각: ${fmtDate(new Date(r.submittedAt))} · 희망 지역: ${r.regions.join(' / ')} · 첨부서류 ${r.fileCount}개`;
+  } else {
+    box.className = 'result no';
+    box.innerHTML = '<b>접수 내역이 없습니다.</b><br>입력한 정보가 신청할 때와 같은지 확인해 주세요.';
+  }
+  if (PROTOTYPE) box.innerHTML += '<br><small>(시제품 모드: 이 브라우저에서 제출한 내역만 조회됩니다)</small>';
+  $('checkResult').replaceChildren(box);
+});
+
+show(homeView());
+</script>
+</body>
+</html>

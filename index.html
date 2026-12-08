@@ -251,11 +251,9 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,
           <div class="drop" id="drop">
             <div>PDF 파일 1개를 여기로 끌어다 놓거나 아래 버튼을 눌러 주세요.</div>
             <div class="btns">
-              <button type="button" class="pick" id="pickBtn">PDF 파일 선택</button>
-            </div>
+              <button type="button" class="pick" id="pickBtn">PDF 파일 선택</button>            </div>
           </div>
-          <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
-          <ul class="files" id="fileList"></ul>
+          <input type="file" id="fileInput" multiple accept=".pdf,.hwp,.hwpx,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/*" hidden>          <ul class="files" id="fileList"></ul>
           <div class="err" id="fileErr">신청서류(PDF 파일)를 첨부해 주세요.</div>
         </div>
       </div>
@@ -376,6 +374,7 @@ const CONFIG = {
   closeAt: '2026-12-16T17:00:00+09:00',   // 신청 마감 (계획서: 12. 16.(수) 17:00까지) — Code.gs 의 closeAt 과 같게
   regions: ['동구, 중구', '북구, 서구', '수성구, 남구', '달서구'],   // 시내 묶음 — Code.gs 와 같게 (달성군과 군위군은 예/아니오 질문 하나)
   maxFileMB: 20,          // 파일 1개당 최대 용량
+  maxFiles: 10,           // 첨부 파일 최대 개수
   // 구글 Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec)를 넣으세요.
   // 비워 두면 시제품 모드: 실제로 저장하지 않고 이 브라우저에만 기록합니다.
   endpoint: 'https://script.google.com/macros/s/AKfycbwjw-0p01ZTwah-iEqvl3bwVTJMbBLtQcU9E8h3CGpgyxZy8gObcQX6zLQexlsDnYIX0g/exec'
@@ -427,7 +426,7 @@ async function sendToServer(data, files, onProgress, state) {
   for (let i = 0; i < files.length; i++) {
     if (state.uploaded[i]) continue;
     const f = files[i];
-    await callApi({ action: 'upload', token: state.token, name: `${i + 1}_${f.name}`, mime: f.type, data: await readBase64(f) });
+    await callApi({ action: 'upload', token: state.token, name: uploadName(f, i), mime: f.type, data: await readBase64(f) });
     state.uploaded[i] = true; sent += f.size; report();
   }
   const r = await callApi({ action: 'submit', token: state.token, data, fileCount: files.length });
@@ -627,17 +626,34 @@ $('addrBtn').onclick = async () => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('addrModal').hidden) closeAddr(); });
 
 /* ---------- 파일 첨부 ---------- */
-/* 계획서: 서류 일체를 PDF 1개 파일로 제출. 새로 고르면 기존 파일을 바꿉니다. */
+/* PDF, 사진(JPG·PNG·HEIC), 한글(HWP·HWPX) 파일을 여러 개 첨부할 수 있습니다. (Code.gs 의 ALLOWED_EXT 와 같게) */
+const ALLOWED_EXT = /\.(pdf|hwp|hwpx|jpe?g|png|heic|heif)$/i;
+const IMG_EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/heic': '.heic', 'image/heif': '.heif' };
+/* 서버에 올릴 파일 이름: 순번을 붙이고, 확장자가 없는 사진은 확장자를 붙입니다. */
+function uploadName(f, i) {
+  const ext = !ALLOWED_EXT.test(f.name) && IMG_EXT[f.type] ? IMG_EXT[f.type] : '';
+  return `${i + 1}_${f.name}${ext}`;
+}
 function addFiles(list) {
   list = [...list];
   if (!list.length) return;
-  const f = list[0], fld = $('fileList').closest('.field');
-  let msg = '';
-  if (list.length > 1) msg = 'PDF 파일 1개만 첨부할 수 있습니다. 서류 일체를 하나의 PDF 파일로 만들어 주세요.';
-  else if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') msg = 'PDF 파일만 첨부할 수 있습니다.';
-  else if (f.size > CONFIG.maxFileMB * 1024 * 1024) msg = `파일은 ${CONFIG.maxFileMB}MB까지 첨부할 수 있습니다.`;
-  if (msg) { $('fileErr').textContent = msg; fld.classList.add('invalid'); return; }
-  files = [f]; renderFiles(); fld.classList.remove('invalid');
+  const fld = $('fileList').closest('.field'), bad = [], big = [];
+  let full = false;
+  for (const f of list) {
+    if (!ALLOWED_EXT.test(f.name) && !IMG_EXT[f.type]) { bad.push(f.name); continue; }
+    if (f.size > CONFIG.maxFileMB * 1024 * 1024) { big.push(f.name); continue; }
+    if (files.some(x => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified)) continue;
+    if (files.length >= CONFIG.maxFiles) { full = true; break; }
+    files.push(f);
+  }
+  renderFiles();
+  const msg = [
+    bad.length ? `PDF, 사진(JPG·PNG), 한글(HWP·HWPX) 파일만 첨부할 수 있습니다. (제외: ${bad.join(', ')})` : '',
+    big.length ? `파일 1개당 ${CONFIG.maxFileMB}MB까지 첨부할 수 있습니다. (제외: ${big.join(', ')})` : '',
+    full ? `파일은 최대 ${CONFIG.maxFiles}개까지 첨부할 수 있습니다.` : ''
+  ].filter(Boolean).join(' ');
+  if (msg) { $('fileErr').textContent = msg; fld.classList.add('invalid'); }
+  else if (files.length) fld.classList.remove('invalid');
 }
 function renderFiles() {
   $('fileList').innerHTML = files.map((f, i) =>
